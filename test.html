@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏社区 · 开发者上传带标签 · 市场分析 · 廖晓斌</title>
+    <!-- 字体 & 图标库 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafc;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #e9eef2;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-icon {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 20px;
+        }
+        .logo-text {
+            font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em;
+            background: linear-gradient(to right, #1e293b, #334155);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            font-weight: 500;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #334155;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+        .nav-links a:hover {
+            color: #6366f1;
+        }
+
+        .btn-outline {
+            border: 1px solid #cbd5e1;
+            border-radius: 40px;
+            padding: 8px 18px;
+            background: white;
+            font-weight: 500;
+            cursor: pointer;
+            color: #334155;
+            transition: 0.2s;
+        }
+        .btn-outline:hover {
+            background: #f1f5f9;
+        }
+        .btn-primary {
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 20px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary:hover {
+            background: #4f46e5;
+        }
+        .btn-success { background: #1ab394; color: white; border: none; border-radius: 30px; padding: 8px 16px; cursor: pointer; }
+        .btn-danger { background: #ed5565; color: white; border: none; border-radius: 30px; padding: 8px 16px; cursor: pointer; }
+        .btn-warning { background: #f8ac59; color: white; border: none; border-radius: 30px; padding: 8px 16px; cursor: pointer; }
+        .btn-info { background: #3b82f6; color: white; border: none; border-radius: 30px; padding: 8px 16px; cursor: pointer; }
+        .btn-default { background: #e6e6e6; color: #666; border: none; border-radius: 30px; padding: 8px 16px; cursor: pointer; }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .user-badge {
+            background: #e0e7ff;
+            color: #4f46e5;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logout-btn {
+            border: 1px solid #d1d9e6;
+            background: white;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .logout-btn:hover {
+            background: #fee2e2;
+            border-color: #fecaca;
+        }
+
+        .guest-recommend {
+            margin: 40px 0;
+        }
+        .guest-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .guest-sub {
+            color: #64748b;
+            margin-bottom: 32px;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 40px;
+            padding: 48px 40px;
+            max-width: 700px;
+            margin: 40px auto;
+            box-shadow: 0 20px 35px -8px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 1px solid #edf2f7;
+        }
+        .auth-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        .auth-sub {
+            color: #64748b;
+            margin-bottom: 24px;
+            font-size: 1rem;
+        }
+
+        .identity-option {
+            background: #f8fafd;
+            border: 1px solid #e2e8f0;
+            border-radius: 30px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        .option-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 18px 24px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .option-header:hover {
+            background: #ede9fe;
+        }
+        .option-header i {
+            font-size: 2rem;
+            width: 48px;
+            color: #4f46e5;
+        }
+        .option-header .info {
+            text-align: left;
+            flex: 1;
+        }
+        .option-header .info h3 {
+            font-weight: 600;
+            font-size: 1.3rem;
+        }
+        .option-header .info p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        .option-header .expand-icon {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            transition: transform 0.2s;
+        }
+        .identity-option.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+
+        .option-login-form {
+            padding: 0 24px 24px 24px;
+            border-top: 1px solid #e2e8f0;
+            display: none;
+        }
+        .identity-option.expanded .option-login-form {
+            display: block;
+        }
+
+        .register-form {
+            text-align: left;
+        }
+        .form-row {
+            margin-bottom: 20px;
+        }
+        .form-row label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+        .form-row input, .form-row select, .form-row textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 30px;
+            border: 1px solid #d9e2ef;
+            background: #f9fafc;
+            font-size: 1rem;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+        .form-row textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .role-options {
+            display: flex;
+            gap: 30px;
+            margin-top: 8px;
+        }
+        .role-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .role-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #6366f1;
+        }
+
+        .back-link {
+            margin-top: 28px;
+            display: inline-block;
+            color: #6366f1;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .back-link i {
+            margin-right: 6px;
+        }
+
+        .identity-panel {
+            display: none;
+        }
+        .identity-panel.active-panel {
+            display: block;
+        }
+
+        .panel-identity-header {
+            background: #f1f4f9;
+            border-radius: 60px;
+            padding: 12px 28px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin: 28px 0 20px;
+            font-weight: 600;
+            font-size: 1.3rem;
+            border: 1px solid #e2e8f0;
+        }
+        .panel-identity-header i { font-size: 1.6rem; }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid #f0f3f7;
+        }
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 28px 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title i { color: #6366f1; background: #e0e7ff; padding: 8px; border-radius: 14px; }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+        }
+        .game-card {
+            background: white;
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid #edf2f7;
+            transition: 0.15s;
+            cursor: pointer;
+            position: relative;
+        }
+        .game-card:hover { border-color: #c7d2fe; box-shadow: 0 8px 20px -8px rgba(99,102,241,0.15); }
+        .game-cover {
+            width: 100%; aspect-ratio: 1 / 1.1;
+            background: linear-gradient(145deg, #e4e7ec, #d1d9e6);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            color: #475569; font-weight: 500; margin-bottom: 14px;
+            border: 1px solid #e9eef2;
+        }
+        .game-title { font-weight: 600; margin-bottom: 4px; }
+        .game-meta { display: flex; gap: 8px; font-size: 0.8rem; color: #64748b; flex-wrap: wrap; }
+
+        .download-btn {
+            background: #e0e7ff;
+            color: #4f46e5;
+            border: none;
+            border-radius: 30px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 10px;
+            cursor: default;
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+        }
+        .download-btn i {
+            margin-right: 4px;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        .history-list {
+            background: #f8fafd;
+            border-radius: 20px;
+            padding: 16px;
+        }
+        .history-list h4 {
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .game-name {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .game-name i {
+            color: #6366f1;
+            width: 20px;
+        }
+        .play-time, .total-time {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        .total-time {
+            font-weight: 600;
+            color: #4f46e5;
+        }
+        .rank-badge {
+            background: #e0e7ff;
+            color: #4f46e5;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.8rem;
+            margin-right: 8px;
+        }
+
+        .tag-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .tag-item {
+            background: #f1f4f9;
+            border-radius: 30px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+        .tag-item:hover {
+            background: #e0e7ff;
+            border-color: #a5b4fc;
+        }
+        .tag-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #6366f1;
+        }
+        .tag-item label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #1e293b;
+        }
+
+        .dimension-title {
+            font-weight: 600;
+            margin: 20px 0 12px 0;
+            color: #334155;
+            font-size: 1.1rem;
+            border-left: 4px solid #6366f1;
+            padding-left: 12px;
+        }
+        .dimension-title:first-of-type {
+            margin-top: 0;
+        }
+
+        .community-container {
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            border: 1px solid #edf2f7;
+            border-radius: 24px;
+            background: white;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        .post-list-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px 0 20px;
+            scroll-behavior: smooth;
+        }
+        .post-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid #edf2f7;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .post-item:hover {
+            background: #f8fafd;
+        }
+        .post-avatar {
+            width: 48px;
+            height: 48px;
+            background: #e0e7ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4f46e5;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        .post-content {
+            flex: 1;
+        }
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+        .post-author {
+            font-weight: 600;
+            color: #1e293b;
+        }
+        .post-game-tag {
+            background: #e0e7ff;
+            color: #4f46e5;
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .post-time {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+        .post-body {
+            color: #334155;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+        .post-footer {
+            display: flex;
+            gap: 20px;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+        .post-footer i {
+            margin-right: 4px;
+        }
+        .post-form-area {
+            border-top: 1px solid #edf2f7;
+            padding: 16px 20px;
+            background: #f9fafc;
+        }
+        .post-form-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        .post-form-row .form-row {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        .load-more-btn {
+            text-align: center;
+            padding: 16px 0;
+            color: #6366f1;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .load-more-btn:hover {
+            text-decoration: underline;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-card {
+            background: white;
+            border-radius: 32px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #94a3b8;
+        }
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+        .modal-post {
+            margin-bottom: 24px;
+        }
+        .modal-comments {
+            border-top: 1px solid #edf2f7;
+            padding-top: 20px;
+        }
+        .comment-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .comment-avatar {
+            width: 36px;
+            height: 36px;
+            background: #f1f4f9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4f46e5;
+            flex-shrink: 0;
+        }
+        .comment-content {
+            flex: 1;
+        }
+        .comment-header {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+        }
+        .comment-author {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .comment-time {
+            color: #94a3b8;
+            font-size: 0.75rem;
+        }
+        .comment-text {
+            color: #334155;
+            font-size: 0.9rem;
+        }
+        .modal-input-area {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .modal-input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 40px;
+            border: 1px solid #d9e2ef;
+            font-size: 0.95rem;
+        }
+        .modal-input-area button {
+            padding: 12px 24px;
+        }
+        .like-btn {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .like-btn.liked {
+            color: #ef4444;
+        }
+        .like-btn:hover {
+            color: #ef4444;
+        }
+
+        .upload-form .form-row {
+            margin-bottom: 18px; display: flex; flex-direction: column; gap: 6px;
+        }
+        .form-row label { font-weight: 500; font-size: 0.9rem; }
+        .form-row input, .form-row select, .form-row textarea {
+            padding: 12px 16px; border-radius: 20px; border: 1px solid #d9e2ef; background: white;
+            font-family: inherit; font-size: 0.95rem;
+        }
+        .form-row textarea { min-height: 100px; }
+
+        .analysis-result {
+            background: #f0f9ff;
+            border-left: 4px solid #6366f1;
+            padding: 24px;
+            border-radius: 16px;
+            margin: 20px 0;
+        }
+        .analysis-result .score {
+            font-weight: 700;
+            color: #4f46e5;
+        }
+
+        .hint-text {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .audit-list { display: flex; flex-direction: column; gap: 16px; }
+        .audit-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #f8fafd; padding: 18px 22px; border-radius: 18px;
+        }
+        .audit-info h4 { font-weight: 600; }
+        .audit-actions { display: flex; gap: 12px; }
+        .btn-audit-pass { background: #d1fae5; color: #065f46; padding: 8px 18px; border-radius: 40px; font-weight: 500; border: none; cursor: default; }
+        .btn-audit-reject { background: #fee2e2; color: #991b1b; padding: 8px 18px; border-radius: 40px; font-weight: 500; border: none; cursor: default; }
+
+        .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+
+        .footer {
+            border-top: 1px solid #e9eef2;
+            margin-top: 48px;
+            padding: 32px 0 24px;
+            text-align: center;
+            color: #64748b;
+        }
+        .student-info {
+            background: #f1f4f9;
+            border-radius: 60px;
+            padding: 6px 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        canvas { width: 100% !important; height: auto !important; max-height: 180px; }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 700px) {
+            .history-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .admin-layout {
+            display: flex;
+            gap: 24px;
+            margin-top: 20px;
+        }
+        .admin-sidebar {
+            width: 220px;
+            background: #f1f4f9;
+            border-radius: 24px;
+            padding: 16px 0;
+            border: 1px solid #e2e8f0;
+        }
+        .admin-menu-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #334155;
+            border-left: 4px solid transparent;
+            transition: 0.2s;
+        }
+        .admin-menu-item:hover {
+            background: #e0e7ff;
+            border-left-color: #6366f1;
+        }
+        .admin-menu-item.active {
+            background: #e0e7ff;
+            border-left-color: #6366f1;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .admin-submenu {
+            padding-left: 20px;
+            display: none;
+        }
+        .admin-submenu-item {
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #475569;
+            border-radius: 12px;
+        }
+        .admin-submenu-item:hover {
+            background: #cbd5e1;
+        }
+        .admin-content {
+            flex: 1;
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid #edf2f7;
+        }
+        .admin-panel {
+            display: none;
+        }
+        .admin-panel.active {
+            display: block;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; border: 1px solid #e2e8f0; text-align: left; }
+        th { background: #f8fafc; }
+        .badge { padding: 4px 8px; border-radius: 20px; font-size: 0.8rem; }
+
+        /* 新增分页/搜索样式 */
+        .search-box { margin-bottom: 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .search-box input { flex: 1; min-width: 200px; padding: 8px 16px; border-radius: 30px; border: 1px solid #d9e2ef; }
+        .search-box select { padding: 8px; border-radius: 20px; border: 1px solid #d9e2ef; }
+        .pagination { display: flex; align-items: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .pagination button { padding: 6px 12px; border: 1px solid #cbd5e1; background: white; border-radius: 20px; cursor: pointer; }
+        .pagination button:hover { background: #e2e8f0; }
+        .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* 问卷面板 */
+        .questionnaire-panel {
+            background: white;
+            border-radius: 40px;
+            padding: 40px;
+            max-width: 800px;
+            margin: 40px auto;
+            box-shadow: 0 20px 35px -8px rgba(0,0,0,0.1);
+            border: 1px solid #edf2f7;
+        }
+        .questionnaire-panel h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        .questionnaire-panel .sub {
+            color: #64748b;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+        .edit-btn {
+            margin-left: 16px;
+            background: #e0e7ff;
+            color: #4f46e5;
+            border: none;
+            border-radius: 40px;
+            padding: 6px 16px;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .edit-btn:hover {
+            background: #c7d2fe;
+        }
+
+        /* 设置面板样式 */
+        .settings-panel {
+            margin-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+        }
+        .user-id-display {
+            background: #f1f4f9;
+            padding: 10px 16px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-bottom: 16px;
+            font-weight: 600;
+            color: #4f46e5;
+        }
+        .settings-form .form-row {
+            margin-bottom: 16px;
+        }
+        .settings-form label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .settings-form input {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 30px;
+            border: 1px solid #d9e2ef;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="fas fa-gamepad"></i></div>
+            <span class="logo-text">GameHub</span>
+            <span class="badge" style="margin-left: 8px;">市场分析</span>
+        </div>
+        <div class="nav-links">
+            <a id="navHome">首页</a>
+            <a id="navCommunity">社区</a>
+            <a id="navAbout">关于</a>
+        </div>
+        <!-- 动态区域：登录/注册 或 用户信息 -->
+        <div id="authSection"></div>
+    </div>
+
+    <!-- 游客推荐界面 -->
+    <div id="guestRecommendation" class="guest-recommend">
+        <div class="guest-title">🎮 热门游戏推荐</div>
+        <div class="guest-sub">点击任意游戏卡片登录，体验不同身份视角</div>
+        <div class="game-grid" id="gameCardGrid">
+            <div class="game-card" data-game="genshin"><div class="game-cover">🎲 原神</div><div class="game-title">原神 · 枫丹</div><div class="game-meta"><span>RPG</span><span>开放世界</span><span>⭐4.8</span></div><div class="download-btn"><i class="fas fa-download"></i> 下载</div></div>
+            <div class="game-card" data-game="zzz"><div class="game-cover">🚀 绝区零</div><div class="game-title">绝区零</div><div class="game-meta"><span>动作</span><span>都市</span><span>⭐4.7</span></div><div class="download-btn"><i class="fas fa-download"></i> 下载</div></div>
+            <div class="game-card" data-game="starrail"><div class="game-cover">🌌 崩坏：星穹铁道</div><div class="game-title">星穹铁道</div><div class="game-meta"><span>回合制</span><span>科幻</span><span>⭐4.9</span></div><div class="download-btn"><i class="fas fa-download"></i> 下载</div></div>
+            <div class="game-card" data-game="wukong"><div class="game-cover">⚔️ 黑神话：悟空</div><div class="game-title">黑神话：悟空</div><div class="game-meta"><span>动作</span><span>神话</span><span>⭐4.9</span></div><div class="download-btn"><i class="fas fa-download"></i> 下载</div></div>
+            <div class="game-card" data-game="eldenring"><div class="game-cover">🏰 艾尔登法环</div><div class="game-title">艾尔登法环</div><div class="game-meta"><span>魂系</span><span>开放世界</span><span>⭐4.8</span></div><div class="download-btn"><i class="fas fa-download"></i> 下载</div></div>
+            <div class="game-card" data-game="witcher"><div class="game-cover">🧙 巫师3</div><div class="game-title">巫师3：狂猎</div><div class="game-meta"><span>RPG</span><span>剧情</span><span>⭐4.9</span></div><div class="download-btn"><i class="fas fa-download"></i> 下载</div></div>
+        </div>
+        <p style="text-align: center; margin-top: 40px; color: #94a3b8;">👆 点击任意游戏卡片登录 · 登录后可进入社区发帖</p>
+    </div>
+
+    <!-- 登录卡片 -->
+    <div id="loginContainer" class="auth-card hidden">
+        <div class="auth-title">🔐 登录 GameHub</div>
+        <div class="auth-sub">点击身份展开，输入账号密码登录</div>
+
+        <div class="identity-option" id="optionPlayer">
+            <div class="option-header">
+                <i class="fas fa-user"></i>
+                <div class="info">
+                    <h3>玩家</h3>
+                    <p>可使用用户ID/手机号登录</p>
+                </div>
+                <i class="fas fa-chevron-down expand-icon"></i>
+            </div>
+            <div class="option-login-form">
+                <div class="login-form-fields">
+                    <div class="form-row">
+                        <label><i class="fas fa-id-card" style="margin-right: 6px;"></i> 账号（用户名/ID/手机号）</label>
+                        <input type="text" class="player-account" placeholder="请输入用户名、ID或手机号" value="player_demo">
+                    </div>
+                    <div class="form-row">
+                        <label><i class="fas fa-lock" style="margin-right: 6px;"></i> 密码</label>
+                        <input type="password" class="player-password" placeholder="请输入密码" value="123456">
+                    </div>
+                    <button class="btn-primary player-login-btn">登录玩家</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="identity-option" id="optionDeveloper"><div class="option-header"><i class="fas fa-laptop-code"></i><div class="info"><h3>开发者</h3><p>需审核</p></div><i class="fas fa-chevron-down expand-icon"></i></div><div class="option-login-form"><div class="login-form-fields"><div class="form-row"><label><i class="far fa-user" style="margin-right: 6px;"></i> 账号</label><input type="text" class="dev-username" placeholder="请输入账号" value="dev_demo"></div><div class="form-row"><label><i class="fas fa-lock" style="margin-right: 6px;"></i> 密码</label><input type="password" class="dev-password" placeholder="请输入密码" value="123456"></div><button class="btn-primary dev-login-btn">登录开发者</button></div></div></div>
+
+        <div class="identity-option" id="optionAdmin"><div class="option-header"><i class="fas fa-shield-alt"></i><div class="info"><h3>管理员</h3><p>后台管理</p></div><i class="fas fa-chevron-down expand-icon"></i></div><div class="option-login-form"><div class="login-form-fields"><div class="form-row"><label><i class="far fa-user" style="margin-right: 6px;"></i> 账号</label><input type="text" class="admin-username" placeholder="请输入账号" value="admin_demo"></div><div class="form-row"><label><i class="fas fa-lock" style="margin-right: 6px;"></i> 密码</label><input type="password" class="admin-password" placeholder="请输入密码" value="123456"></div><div class="form-row"><label><i class="fas fa-user-tag"></i> 管理员角色</label><select id="adminRoleSelect"><option value="super">超级管理员（全部权限）</option><option value="content">内容管理员（仅内容管理）</option><option value="user">用户管理员（仅用户管理）</option></select></div><button class="btn-primary admin-login-btn">登录管理员</button></div></div></div>
+
+        <div class="back-link" id="backToGuestFromLogin"><i class="fas fa-arrow-left"></i> 返回推荐</div>
+        <div style="margin-top: 20px; color: #64748b;">还没有账号？ <span class="btn-outline" id="switchToRegister" style="margin-left: 10px;">立即注册</span></div>
+    </div>
+
+    <!-- 注册卡片 -->
+    <div id="registerContainer" class="auth-card hidden">
+        <div class="auth-title">📝 注册 GameHub</div>
+        <div class="auth-sub">选择身份，填写信息完成注册</div>
+        <div class="register-form">
+            <div class="form-row">
+                <label><i class="far fa-user" style="margin-right: 6px;"></i> 用户名</label>
+                <input type="text" id="regUsername" placeholder="请输入用户名" value="new_player">
+            </div>
+            <div class="form-row">
+                <label><i class="fas fa-phone" style="margin-right: 6px;"></i> 手机号</label>
+                <input type="tel" id="regPhone" placeholder="请输入手机号" value="13800138000">
+            </div>
+            <div class="form-row">
+                <label><i class="fas fa-lock" style="margin-right: 6px;"></i> 密码</label>
+                <input type="password" id="regPassword" placeholder="请输入密码" value="123456">
+            </div>
+            <div class="form-row">
+                <label><i class="fas fa-lock" style="margin-right: 6px;"></i> 确认密码</label>
+                <input type="password" id="regConfirmPassword" placeholder="请再次输入密码" value="123456">
+            </div>
+            <div class="form-row">
+                <label>选择身份</label>
+                <div class="role-options">
+                    <label class="role-option"><input type="radio" name="regRole" value="player" checked> <span>玩家</span></label>
+                    <label class="role-option"><input type="radio" name="regRole" value="developer"> <span>开发者</span></label>
+                </div>
+            </div>
+            <button class="btn-primary" id="registerBtn" style="width: 100%; padding: 14px;">注册</button>
+        </div>
+        <div class="back-link" id="backToGuestFromRegister"><i class="fas fa-arrow-left"></i> 返回推荐</div>
+        <div style="margin-top: 20px; color: #64748b;">已有账号？ <span class="btn-outline" id="switchToLogin" style="margin-left: 10px;">去登录</span></div>
+    </div>
+
+    <!-- 玩家问卷面板 -->
+    <div id="questionnairePanel" class="questionnaire-panel hidden">
+        <h2>🎯 游戏偏好问卷</h2>
+        <div class="sub">请选择您感兴趣的游戏类型，帮助我们为您推荐更合适的游戏</div>
+        <div class="card" style="max-height: 500px; overflow-y: auto;">
+            <div class="dimension-title">一级品类 (必选)</div><div class="tag-grid" id="q1Tags"></div>
+            <div class="dimension-title">二级：核心玩法</div><div class="tag-grid" id="q2Tags"></div>
+            <div class="dimension-title">三级：视角</div><div class="tag-grid" id="q3Tags"></div>
+            <div class="dimension-title">三级：难度 & 节奏</div><div class="tag-grid" id="q4Tags"></div>
+            <div class="dimension-title">三级：社交</div><div class="tag-grid" id="q5Tags"></div>
+            <div class="dimension-title">三级：美术风格</div><div class="tag-grid" id="q6Tags"></div>
+            <div class="dimension-title">三级：题材</div><div class="tag-grid" id="q7Tags"></div>
+            <div class="dimension-title">三级：付费模式</div><div class="tag-grid" id="q8Tags"></div>
+            <div class="dimension-title">三级：特色标签</div><div class="tag-grid" id="q9Tags"></div>
+            <div style="margin-top: 28px; text-align: right;">
+                <button class="btn-primary" id="submitQuestionnaireBtn">保存偏好</button>
+                <button class="btn-outline" id="cancelQuestionnaireBtn">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 等待审核提示面板 -->
+    <div id="waitingApprovalPanel" class="auth-card hidden"><div class="auth-title">⏳ 等待管理员审核</div><div class="auth-sub">您的开发者账号已提交，请耐心等待管理员批准。审核通过后您将可以登录。</div><div class="back-link" id="backToGuestFromWaiting"><i class="fas fa-arrow-left"></i> 返回首页</div></div>
+
+    <!-- 游戏详情面板 -->
+    <div id="gameDetailPanel" class="identity-panel">
+        <div class="panel-identity-header" style="margin-top: 0;"><i class="fas fa-gamepad" style="color:#4f46e5;"></i> 游戏详情 · 绝区零</div>
+        <div class="card" style="padding: 32px;">
+            <div style="display: flex; gap: 32px; flex-wrap: wrap;">
+                <div style="flex: 0 0 240px;"><div class="game-cover" style="aspect-ratio: 1/1.2; font-size: 3rem; background: linear-gradient(145deg, #2d3748, #1a202c); color: #cbd5e0;">🚀</div></div>
+                <div style="flex: 1;">
+                    <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 16px;">绝区零</h2>
+                    <div style="display: flex; gap: 12px; margin-bottom: 20px;"><span class="tag">动作</span><span class="tag">都市</span><span class="tag">Roguelike</span><span class="badge">⭐ 4.7</span></div>
+                    <p style="color: #334155; margin-bottom: 24px; line-height: 1.6;">《绝区零》是一款由米哈游自研的全新动作游戏。故事发生在被神秘灾害空洞侵袭的现代都市，玩家将扮演特殊职员，探索未知、对抗敌人。游戏融合了快节奏战斗、Roguelike探索和都市生活模拟。</p>
+                    <div style="background: #f1f4f9; border-radius: 20px; padding: 20px;">
+                        <h4 style="font-weight: 600; margin-bottom: 12px;">📸 游戏截图</h4>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;"><div style="background: #e2e8f0; aspect-ratio: 16/9; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #64748b;">截图1</div><div style="background: #e2e8f0; aspect-ratio: 16/9; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #64748b;">截图2</div><div style="background: #e2e8f0; aspect-ratio: 16/9; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #64748b;">截图3</div></div>
+                    </div>
+                    <div style="margin-top: 28px; display: flex; justify-content: flex-end; gap: 16px;">
+                        <span class="btn-primary" style="background: #f59e0b;" id="favoriteGameBtn"><i class="fas fa-star"></i> 收藏</span>
+                        <span class="btn-primary" style="background: #10b981;" id="downloadGameBtn"><i class="fas fa-download"></i> 下载</span>
+                        <span class="btn-primary" id="backFromDetailBtn"><i class="fas fa-arrow-left"></i> 返回</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 社区面板 -->
+    <div id="communityPanel" class="identity-panel">
+        <div class="panel-identity-header"><i class="fas fa-users" style="color:#4f46e5;"></i> 社区 · 玩家讨论区</div>
+        <div class="community-container">
+            <div class="post-list-area" id="postListContainer"><div id="postList"></div><div class="load-more-btn" id="loadMoreBtn">加载更多帖子 ↓</div></div>
+            <div class="post-form-area">
+                <div class="post-form-row">
+                    <div class="form-row" style="flex: 0 0 150px;"><label>选择游戏</label><select id="postGameSelect"><option value="原神">原神</option><option value="绝区零" selected>绝区零</option><option value="星穹铁道">星穹铁道</option><option value="黑神话：悟空">黑神话：悟空</option><option value="艾尔登法环">艾尔登法环</option><option value="巫师3">巫师3</option></select></div>
+                    <div class="form-row" style="flex: 1;"><label>说点什么</label><input type="text" id="postContent" placeholder="分享你的游戏心得..."></div>
+                    <div><button class="btn-primary" id="submitPostBtn" style="height: 48px;">发布</button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 关于面板 -->
+    <div id="aboutPanel" class="identity-panel">
+        <div class="panel-identity-header"><i class="fas fa-info-circle" style="color:#4f46e5;"></i> 关于 GameHub</div>
+        <div class="card">
+            <h2 style="margin-bottom: 20px;">毕业设计：一款游戏社区平台的设计与实现</h2>
+            <p style="margin-bottom: 16px; line-height: 1.8;">作者：廖晓斌 ｜ 学号：20221030228 ｜ 专业：智能科学与技术<br><br>本平台旨在为游戏玩家和开发者提供一个集游戏推荐、社区讨论、开发者工具于一体的综合社区。<br>主要功能包括：</p>
+            <ul style="margin-left: 24px; line-height: 1.8; color: #334155;">
+                <li>热门游戏推荐及详情查看</li>
+                <li>个性化喜好问卷（三层标签体系）</li>
+                <li>游玩历史记录与时长排行</li>
+                <li>游戏收藏心愿单</li>
+                <li>开发者上传游戏及市场趋势分析</li>
+                <li>管理员审核游戏及开发者申请</li>
+                <li>玩家社区发帖讨论</li>
+            </ul>
+            <p style="margin-top: 24px; color: #64748b;">© 2026 计算机与人工智能学院 · 毕业设计演示</p>
+        </div>
+    </div>
+
+    <!-- 玩家面板（增加设置区域） -->
+    <div id="panelPlayer" class="identity-panel">
+        <div class="panel-identity-header">
+            <i class="fas fa-user-circle" style="color:#4f46e5;"></i> 当前身份：玩家 · 个性化体验
+            <button class="edit-btn" id="editQuestionnaireBtn"><i class="fas fa-sliders-h"></i> 修改偏好</button>
+            <button class="edit-btn" id="settingsBtn"><i class="fas fa-cog"></i> 账户设置</button>
+        </div>
+
+        <!-- 设置面板 -->
+        <div id="settingsPanel" class="settings-panel card hidden">
+            <h3 style="margin-bottom: 16px;">账户设置</h3>
+            <div class="user-id-display" id="displayUserId">用户ID: </div>
+            <div class="settings-form">
+                <div class="form-row">
+                    <label>新用户名</label>
+                    <input type="text" id="newUsername" placeholder="输入新用户名">
+                </div>
+                <div class="form-row">
+                    <label>新密码</label>
+                    <input type="password" id="newPassword" placeholder="输入新密码">
+                </div>
+                <div class="form-row">
+                    <label>确认新密码</label>
+                    <input type="password" id="confirmNewPassword" placeholder="再次输入新密码">
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn-primary" id="saveSettingsBtn">保存修改</button>
+                    <button class="btn-outline" id="cancelSettingsBtn">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title"><i class="fas fa-thumbs-up"></i> 今日推荐 · 基于您的画像</div>
+        <div class="game-grid" id="playerGameGrid">
+            <div class="game-card" data-game="starrail"><div class="game-cover">🎮 星穹铁道</div><div class="game-title">星穹铁道 · 开拓者</div><div class="game-meta"><span>RPG</span><span>回合制</span><span>⭐4.9</span></div><div class="download-btn"><i class="fas fa-download"></i> 下载</div></div>
+            <div class="game-card" data-game="diablo"><div class="game-cover">🔥 暗黑不朽</div><div class="game-title">暗黑破坏神:不朽</div><div class="game-meta"><span>动作</span><span>刷宝</span><span>⭐4.5</span></div><div class="download-btn"><i class="fas fa-download"></i> 下载</div></div>
+            <div class="game-card" data-game="tower"><div class="game-cover">🌍 幻塔</div><div class="game-title">幻塔 · 维拉</div><div class="game-meta"><span>开放世界</span><span>二次元</span><span>⭐4.3</span></div><div class="download-btn"><i class="fas fa-download"></i> 下载</div></div>
+            <div class="game-card" data-game="eldenring"><div class="game-cover">🐉 艾尔登法环</div><div class="game-title">艾尔登法环 黄金树</div><div class="game-meta"><span>魂系</span><span>硬核</span><span>⭐4.8</span></div><div class="download-btn"><i class="fas fa-download"></i> 下载</div></div>
+        </div>
+
+        <div class="section-title"><i class="fas fa-history"></i> 游玩历史</div>
+        <div class="card">
+            <div class="history-grid">
+                <div class="history-list">
+                    <h4><i class="fas fa-clock"></i> 最近游玩</h4>
+                    <div class="history-item"><span class="game-name"><i class="fas fa-gamepad"></i> 绝区零</span><span class="play-time">10分钟前</span></div>
+                    <div class="history-item"><span class="game-name"><i class="fas fa-gamepad"></i> 星穹铁道</span><span class="play-time">昨天 20:30</span></div>
+                    <div class="history-item"><span class="game-name"><i class="fas fa-gamepad"></i> 只狼</span><span class="play-time">3天前</span></div>
+                    <div class="history-item"><span class="game-name"><i class="fas fa-gamepad"></i> 原神</span><span class="play-time">5天前</span></div>
+                </div>
+                <div class="history-list">
+                    <h4><i class="fas fa-trophy"></i> 总时长排行</h4>
+                    <div class="history-item"><span class="game-name"><span class="rank-badge">🥇</span> 艾尔登法环</span><span class="total-time">187小时</span></div>
+                    <div class="history-item"><span class="game-name"><span class="rank-badge">🥈</span> 原神</span><span class="total-time">156小时</span></div>
+                    <div class="history-item"><span class="game-name"><span class="rank-badge">🥉</span> 巫师3</span><span class="total-time">142小时</span></div>
+                    <div class="history-item"><span class="game-name"><span class="rank-badge">4</span> 只狼</span><span class="total-time">98小时</span></div>
+                    <div class="history-item"><span class="game-name"><span class="rank-badge">5</span> 绝区零</span><span class="total-time">67小时</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 开发者面板 -->
+    <div id="panelDeveloper" class="identity-panel">
+        <div class="panel-identity-header"><i class="fas fa-laptop-code" style="color:#ea580c;"></i> 当前身份：开发者 · 游戏创作中心</div>
+        <div class="section-title"><i class="fas fa-cloud-upload-alt"></i> 上传新游戏</div>
+        <div class="card upload-form">
+            <div class="form-row"><label>游戏名称</label><input type="text" id="gameTitle" placeholder="例如：失落星穹" value="代号：重生"></div>
+            <div class="form-row"><label>游戏类型</label><select id="gameCategory"><option>动作</option><option>RPG</option><option>策略</option><option selected>开放世界</option></select></div>
+            <div class="form-row"><label>简介 <span style="color: #ef4444; font-size: 0.8rem;">(至少50字)</span></label><textarea id="gameDesc" placeholder="描述游戏特色……">末日生存+开放世界建造，支持多人在线。这是一个示例简介，需要足够字数才能提交。我们再加一些文字来凑够五十字，比如强调游戏的核心玩法、世界观和独特卖点。</textarea><div class="hint-text" id="descHint">当前字数：<span id="wordCount">78</span>/50</div></div>
+            <div class="form-row"><label>上传包体 (模拟)</label><input type="file" disabled style="background:#f1f5f9;"></div>
+            <div class="section-title" style="margin-top: 24px;"><i class="fas fa-tags"></i> 选择游戏标签（可多选）</div>
+            <div id="gameTagSelector" class="card" style="margin-bottom: 20px; max-height: 400px; overflow-y: auto;"></div>
+            <div style="display: flex; gap: 16px; margin-bottom: 20px;"><button class="btn-primary" id="analyzeConceptBtn" style="background: #10b981;">📊 分析游戏概念</button><button class="btn-primary" id="submitGameBtn" style="background: #6366f1;">📤 提交审核 (模拟)</button></div>
+            <!-- 修改后的分析结果区域 -->
+            <div id="analysisResult" class="analysis-result" style="display: none;">
+                <h4 style="margin-bottom: 16px;">📊 游戏概念量化评估</h4>
+                <div style="display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start;">
+                    <div style="flex: 0 0 300px;">
+                        <canvas id="radarChart" width="300" height="300"></canvas>
+                    </div>
+                    <div style="flex: 1; min-width: 200px;">
+                        <div style="background: #f8fafd; border-radius: 16px; padding: 16px; margin-bottom: 12px;">
+                            <p><strong>市场匹配度 (MF)</strong> <span id="mfValue" class="score" style="float:right;">0.00</span></p>
+                            <p style="font-size:0.8rem; color:#64748b;">偏好标签用户占比 × 品类增速</p>
+                        </div>
+                        <div style="background: #f8fafd; border-radius: 16px; padding: 16px; margin-bottom: 12px;">
+                            <p><strong>竞争强度 (CI)</strong> <span id="ciValue" class="score" style="float:right;">0.00</span></p>
+                            <p style="font-size:0.8rem; color:#64748b;">同类占比 × 头部下载集中度</p>
+                        </div>
+                        <div style="background: #f8fafd; border-radius: 16px; padding: 16px; margin-bottom: 12px;">
+                            <p><strong>潜力得分 (PS)</strong> <span id="psValue" class="score" style="float:right;">0.00</span></p>
+                            <p style="font-size:0.8rem; color:#64748b;">0.6×MF - 0.3×CI + 0.1×社交趋势</p>
+                        </div>
+                        <div id="analysisVerdict" style="margin-top: 12px; font-weight: 600;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="section-title"><i class="fas fa-chart-line"></i> 市场趋势洞察 · 开发者面板</div>
+        <div class="charts-row">
+            <div class="chart-box card"><h3 style="font-weight: 600; margin-bottom: 12px;"><i class="fas fa-trend-up" style="color:#4f46e5;"></i> 热门品类搜索趋势 (2025-2026)</h3><canvas id="trendChartDev"></canvas></div>
+            <div class="chart-box card"><h3 style="font-weight: 600; margin-bottom: 12px;"><i class="fas fa-chart-column" style="color:#4f46e5;"></i> 各品类竞争密度 (Steam)</h3><canvas id="compChartDev"></canvas></div>
+        </div>
+        <div class="card" style="margin-top: 0;"><p><i class="fas fa-lightbulb"></i> 简要解读：开放世界热度持续走高，但竞争激烈；肉鸽品类增长快且竞争相对温和。</p></div>
+    </div>
+
+    <!-- 管理员面板 (增强版，已修复侧边栏交互) -->
+    <div id="panelAdmin" class="identity-panel">
+        <div class="panel-identity-header"><i class="fas fa-user-tie" style="color:#b45309;"></i> 当前身份：管理员 · 权限控制后台</div>
+
+        <div class="admin-layout">
+            <div class="admin-sidebar" id="adminSidebar">
+                <!-- 用户与成员管理 -->
+                <div class="admin-menu-item" data-target="userManage" data-permission="super,user">👥 用户与成员管理</div>
+                <div class="admin-submenu" id="submenuUserManage">
+                    <div class="admin-submenu-item" data-panel="userList">📋 用户信息查看</div>
+                    <div class="admin-submenu-item" data-panel="userPunish">⚠️ 违规用户处理</div>
+                </div>
+
+                <!-- 内容与社区管理 -->
+                <div class="admin-menu-item" data-target="contentManage" data-permission="super,content">📄 内容与社区管理</div>
+                <div class="admin-submenu" id="submenuContentManage">
+                    <div class="admin-submenu-item" data-panel="postAudit">📝 帖子审核处置</div>
+                    <div class="admin-submenu-item" data-panel="noticePublish">📢 资讯公告发布</div>
+                    <div class="admin-submenu-item" data-panel="gameAudit">🎮 游戏审核</div>
+                    <div class="admin-submenu-item" data-panel="devAudit">👨‍💻 开发者审核</div>
+                </div>
+
+                <!-- 运营和数据支持 -->
+                <div class="admin-menu-item" data-target="dataMonitor" data-permission="super">📊 运营和数据支持</div>
+                <div class="admin-submenu" id="submenuDataMonitor">
+                    <div class="admin-submenu-item" data-panel="dataAnalysis">📈 数据查看分析</div>
+                </div>
+            </div>
+
+            <div class="admin-content">
+                <!-- 用户信息查看（增强版） -->
+                <div class="admin-panel" id="userList">
+                    <h2>用户信息查看</h2>
+                    <div class="search-box">
+                        <input type="text" id="userSearch" placeholder="搜索用户ID...">
+                        <select id="pageSizeSelect"><option value="10">10条/页</option><option value="20" selected>20条/页</option><option value="50">50条/页</option></select>
+                        <button class="btn-primary" id="generateUsersBtn">生成50个随机用户</button>
+                    </div>
+                    <table id="userTable"><thead><tr><th>ID</th><th>用户名</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead><tbody></tbody></table>
+                    <div class="pagination" id="userPagination"></div>
+                </div>
+
+                <!-- 违规用户处理 -->
+                <div class="admin-panel" id="userPunish">
+                    <h2>违规用户处理</h2>
+                    <table id="punishTable"><thead><tr><th>ID</th><th>用户名</th><th>当前状态</th><th>操作</th></tr></thead><tbody></tbody></table>
+                </div>
+
+                <!-- 帖子审核 -->
+                <div class="admin-panel" id="postAudit">
+                    <h2>帖子审核处置</h2>
+                    <table id="postAuditTable"><thead><tr><th>帖子ID</th><th>标题</th><th>发布者</th><th>状态</th><th>操作</th></tr></thead><tbody></tbody></table>
+                </div>
+
+                <!-- 资讯公告发布 -->
+                <div class="admin-panel" id="noticePublish"><h2>资讯公告发布</h2><p>公告发布功能（模拟）</p></div>
+
+                <!-- 游戏审核（带操作按钮） -->
+                <div class="admin-panel" id="gameAudit">
+                    <h2>游戏审核与管理</h2>
+                    <table id="gameAuditTable">
+                        <thead><tr><th>游戏名称</th><th>开发者</th><th>状态</th><th>操作</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <!-- 开发者审核（带操作按钮） -->
+                <div class="admin-panel" id="devAudit">
+                    <h2>待审核开发者申请</h2>
+                    <table id="devAuditTable">
+                        <thead><tr><th>开发者账号</th><th>申请时间</th><th>状态</th><th>操作</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <!-- 数据看板 -->
+                <div class="admin-panel" id="dataAnalysis">
+                    <h2>运营数据看板</h2>
+                    <div style="display: grid; grid-template-columns: repeat(3,1fr); gap:20px; margin-bottom:20px;">
+                        <div class="card" style="text-align:center;"><h3>日活用户</h3><p style="font-size:2rem; color:#6366f1;" id="dau">12,580</p></div>
+                        <div class="card" style="text-align:center;"><h3>今日发帖</h3><p style="font-size:2rem; color:#10b981;" id="todayPosts">896</p></div>
+                        <div class="card" style="text-align:center;"><h3>新用户</h3><p style="font-size:2rem; color:#f59e0b;" id="newUsers">+1,250</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 帖子详情模态框 -->
+    <div class="modal-overlay" id="postModal"><div class="modal-card"><div class="modal-header"><h2>帖子详情</h2><button class="modal-close" id="closeModalBtn">&times;</button></div><div class="modal-body" id="modalBody"></div></div></div>
+
+    <!-- 底部 -->
+    <div class="footer"><div class="student-info"><i class="fas fa-university"></i> 计算机与人工智能学院 · 智能科学与技术 | 廖晓斌 20221030228</div><p style="margin-top: 16px;">© 2026 毕业设计 · 游戏社区 · 市场分析版</p></div>
+</div>
+
+<script>
+(function() {
+    // ---------- API 基础配置 ----------
+    const API_BASE = '/api/v1';
+
+    // 通用 fetch 封装，自动添加 token
+    async function apiRequest(endpoint, options = {}) {
+        const token = localStorage.getItem('token');
+        const headers = {
+            'Content-Type': 'application/json',
+            ...options.headers,
+        };
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+        const response = await fetch(`${API_BASE}${endpoint}`, {
+            ...options,
+            headers,
+        });
+        const result = await response.json();
+        if (result.code === 401 || result.code === 403) {
+            // token 无效或权限不足
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            alert(`登录失败：${result.message || '请重新登录'}`);   // 👈 显示后端返回的 message
+            //window.location.reload();
+            throw new Error('Unauthorized');
+        }
+        if (result.code !== 200 && result.code !== 201) {
+            throw new Error(result.message || '请求失败');
+        }
+        return result;
+    }
+
+    // ---------- 全局状态 ----------
+    let currentRole = null;      // 'player', 'developer', 'admin'
+    let adminRole = null;        // 'super', 'content', 'user'
+    let currentPlayer = null;    // 当前玩家对象
+    let pendingDeveloper = null;
+
+    // DOM 元素
+    const guestSection = document.getElementById('guestRecommendation');
+    const loginContainer = document.getElementById('loginContainer');
+    const registerContainer = document.getElementById('registerContainer');
+    const questionnairePanel = document.getElementById('questionnairePanel');
+    const waitingApprovalPanel = document.getElementById('waitingApprovalPanel');
+    const panelPlayer = document.getElementById('panelPlayer');
+    const panelDeveloper = document.getElementById('panelDeveloper');
+    const panelAdmin = document.getElementById('panelAdmin');
+    const communityPanel = document.getElementById('communityPanel');
+    const aboutPanel = document.getElementById('aboutPanel');
+    const authSection = document.getElementById('authSection');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const displayUserId = document.getElementById('displayUserId');
+    const newUsername = document.getElementById('newUsername');
+    const newPassword = document.getElementById('newPassword');
+    const confirmNewPassword = document.getElementById('confirmNewPassword');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const editQuestionnaireBtn = document.getElementById('editQuestionnaireBtn');
+
+    // ---------- 辅助函数 ----------
+    function showLogin() {
+        guestSection.classList.add('hidden');
+        loginContainer.classList.remove('hidden');
+        registerContainer.classList.add('hidden');
+        questionnairePanel.classList.add('hidden');
+        waitingApprovalPanel.classList.add('hidden');
+    }
+
+    function showRegister() {
+        guestSection.classList.add('hidden');
+        loginContainer.classList.add('hidden');
+        registerContainer.classList.remove('hidden');
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        currentRole = null;
+        adminRole = null;
+        pendingDeveloper = null;
+        currentPlayer = null;
+        updateUI();
+    }
+
+    // 渲染页面 UI（根据登录状态显示不同面板）
+    async function updateUI() {
+        guestSection.classList.add('hidden');
+        loginContainer.classList.add('hidden');
+        registerContainer.classList.add('hidden');
+        questionnairePanel.classList.add('hidden');
+        waitingApprovalPanel.classList.add('hidden');
+        panelPlayer.classList.remove('active-panel');
+        panelDeveloper.classList.remove('active-panel');
+        panelAdmin.classList.remove('active-panel');
+        communityPanel.classList.remove('active-panel');
+        aboutPanel.classList.remove('active-panel');
+        if (settingsPanel) settingsPanel.classList.add('hidden');
+
+        if (currentRole === 'player') {
+            panelPlayer.classList.add('active-panel');
+            authSection.innerHTML = `<div class="user-info"><span class="user-badge"><i class="fas fa-user"></i> 玩家 · ${currentPlayer ? currentPlayer.username : '玩家'}</span><span class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出</span></div>`;
+            // 加载推荐游戏和游玩历史
+            await loadRecommendedGames();
+            await loadPlayHistory();
+        } else if (currentRole === 'developer') {
+            panelDeveloper.classList.add('active-panel');
+            authSection.innerHTML = `<div class="user-info"><span class="user-badge"><i class="fas fa-laptop-code"></i> 开发者 · ${currentPlayer ? currentPlayer.username : '开发者'}</span><span class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出</span></div>`;
+            // 开发者面板加载游戏列表（待审核等）
+            await loadDevGames();
+        } else if (currentRole === 'admin') {
+            panelAdmin.classList.add('active-panel');
+            let roleText = adminRole === 'super' ? '超级管理员' : (adminRole === 'content' ? '内容管理员' : '用户管理员');
+            authSection.innerHTML = `<div class="user-info"><span class="user-badge"><i class="fas fa-shield-alt"></i> 管理员 · ${roleText}</span><span class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出</span></div>`;
+            applyAdminPermissions(adminRole);
+            setDefaultActivePanel();
+            await loadAdminDashboard();
+        } else if (pendingDeveloper) {
+            waitingApprovalPanel.classList.remove('hidden');
+            authSection.innerHTML = `<div class="auth-buttons"><span class="btn-outline" id="loginBtn"><i class="far fa-user"></i> 登录</span><span class="btn-primary" id="registerBtnNav"><i class="fas fa-user-plus"></i> 注册</span></div>`;
+            document.getElementById('loginBtn')?.addEventListener('click', showLogin);
+            document.getElementById('registerBtnNav')?.addEventListener('click', showRegister);
+        } else {
+            guestSection.classList.remove('hidden');
+            authSection.innerHTML = `<div class="auth-buttons"><span class="btn-outline" id="loginBtn"><i class="far fa-user"></i> 登录</span><span class="btn-primary" id="registerBtnNav"><i class="fas fa-user-plus"></i> 注册</span></div>`;
+            document.getElementById('loginBtn')?.addEventListener('click', showLogin);
+            document.getElementById('registerBtnNav')?.addEventListener('click', showRegister);
+            await loadGuestGames();
+        }
+
+        if (document.getElementById('logoutBtn')) {
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+        }
+    }
+
+    // ---------- 游客推荐游戏（公开接口） ----------
+    async function loadGuestGames() {
+        try {
+            const res = await apiRequest('/games?page=1&size=6');
+            const games = res.data.list;
+            const grid = document.getElementById('gameCardGrid');
+            if (grid) {
+                grid.innerHTML = '';
+                games.forEach(game => {
+                    const card = document.createElement('div');
+                    card.className = 'game-card';
+                    card.dataset.game = game.id;
+                    card.innerHTML = `
+                        <div class="game-cover">${game.cover_image ? `<img src="${game.cover_image}" style="width:100%;height:100%;object-fit:cover;border-radius:16px;">` : '🎮'}</div>
+                        <div class="game-title">${game.title}</div>
+                        <div class="game-meta"><span>${game.category || '游戏'}</span><span>⭐${game.rating || '4.0'}</span></div>
+                        <div class="download-btn"><i class="fas fa-download"></i> 下载</div>
+                    `;
+                    card.addEventListener('click', () => showLogin());
+                    grid.appendChild(card);
+                });
+            }
+        } catch (error) {
+            console.error('加载游客游戏失败', error);
+        }
+    }
+
+    // ---------- 玩家面板 ----------
+    async function loadRecommendedGames() {
+        try {
+            const res = await apiRequest('/games?page=1&size=4');
+            const games = res.data.list;
+            const grid = document.getElementById('playerGameGrid');
+            if (grid) {
+                grid.innerHTML = '';
+                games.forEach(game => {
+                    const card = document.createElement('div');
+                    card.className = 'game-card';
+                    card.dataset.id = game.id;
+                    card.innerHTML = `
+                        <div class="game-cover">${game.cover_image ? `<img src="${game.cover_image}" style="width:100%;height:100%;object-fit:cover;border-radius:16px;">` : '🎮'}</div>
+                        <div class="game-title">${game.title}</div>
+                        <div class="game-meta"><span>${game.category || '游戏'}</span><span>⭐${game.rating || '4.0'}</span></div>
+                        <div class="download-btn"><i class="fas fa-download"></i> 下载</div>
+                        `;
+                    card.addEventListener('click', () => showGameDetail(game.id));
+                    grid.appendChild(card);
+                });
+            }
+        } catch (error) {
+        console.error('加载推荐游戏失败', error);
+        }
+    }
+    async function showGameDetail(gameId) {
+        try {
+            const res = await apiRequest(`/games/${gameId}`);
+            const game = res.data;
+            const panel = document.getElementById('gameDetailPanel');
+
+            // 更新头部标题
+            const header = panel.querySelector('.panel-identity-header');
+            if (header) header.innerHTML = `<i class="fas fa-gamepad"></i> 游戏详情 · ${game.title}`;
+
+            // 更新封面（处理背景图和文字）
+            const coverDiv = panel.querySelector('.game-cover');
+            if (coverDiv) {
+                if (game.cover_image) {
+                    coverDiv.style.background = `url(${game.cover_image}) center/cover`;
+                    coverDiv.innerHTML = '';
+                } else {
+                    coverDiv.style.background = 'linear-gradient(145deg, #2d3748, #1a202c)';
+                    coverDiv.innerHTML = '🎮';
+                }
+            }
+
+            // 更新游戏标题 h2
+            const titleH2 = panel.querySelector('h2');
+            if (titleH2) titleH2.innerText = game.title;
+
+            // 更新标签区域（在 h2 后面添加一个容器来放标签）
+            let tagsContainer = panel.querySelector('.game-tags');
+            if (!tagsContainer) {
+                tagsContainer = document.createElement('div');
+                tagsContainer.className = 'game-tags';
+                if (titleH2) titleH2.insertAdjacentElement('afterend', tagsContainer);
+            }
+            const tagSpans = (game.tags || []).map(tag => `<span class="tag">${tag.name}</span>`).join(' ');
+            tagsContainer.innerHTML = `${tagSpans} <span class="badge">⭐ ${game.rating || '暂无'}</span>`;
+
+            // 更新简介（找到第一个 p 标签，或使用特定 id）
+            let descP = panel.querySelector('.game-description');
+            if (!descP) descP = panel.querySelector('p');
+            if (descP) descP.innerText = game.description || '暂无简介';
+
+            // 绑定下载和收藏按钮（移除原有监听，重新绑定）
+            const downloadBtn = panel.querySelector('#downloadGameBtn');
+            if (downloadBtn) {
+                downloadBtn.onclick = () => alert(`下载 ${game.title} 功能开发中`);
+            }
+            const favoriteBtn = panel.querySelector('#favoriteGameBtn');
+            if (favoriteBtn) {
+                favoriteBtn.onclick = async () => {
+                    try {
+                        await apiRequest('/favorites', { method: 'POST', body: JSON.stringify({ gameId }) });
+                        alert('已添加至收藏');
+                    } catch (err) {
+                        alert('收藏失败: ' + err.message);
+                    }
+                };
+            }
+
+            // 显示详情面板，隐藏其他面板
+            document.querySelectorAll('.identity-panel').forEach(p => p.classList.remove('active-panel'));
+            panel.classList.add('active-panel');
+        } catch (error) {
+            console.error('获取游戏详情失败', error);
+            alert('无法加载游戏详情，请稍后重试');
+        }
+    }
+
+    async function loadPlayHistory() {
+        // 后端暂未实现游玩历史接口，保留原有模拟数据展示（但可以尝试调用）
+        // 这里保留原有硬编码内容，不修改，因为后端未提供
+        // 实际项目中应调用 GET /api/v1/users/me/history
+    }
+
+    // ---------- 开发者面板 ----------
+    async function loadDevGames() {
+        try {
+            const res = await apiRequest('/games?page=1&size=10');
+            // 只显示自己上传的游戏？后端需要按 uploader_id 过滤，目前简单显示所有
+            console.log('开发者游戏列表', res.data.list);
+        } catch (error) {
+            console.error('加载开发者游戏失败', error);
+        }
+    }
+
+    // ---------- 管理员面板 ----------
+    async function loadAdminDashboard() {
+        try {
+            const res = await apiRequest('/admin/dashboard');
+            document.getElementById('dau').innerText = res.data.dau.toLocaleString();
+            document.getElementById('todayPosts').innerText = res.data.todayPosts;
+            document.getElementById('newUsers').innerText = '+' + res.data.newUsers;
+        } catch (error) {
+            console.error('加载仪表盘失败', error);
+        }
+        await loadAdminUsers();
+        await loadAdminPunish();
+        await loadAdminPostAudit();
+        await loadAdminGameAudit();
+        await loadAdminDevAudit();
+    }
+
+    async function loadAdminUsers() {
+        try {
+            const res = await apiRequest('/admin/users?page=1&size=20');
+            const users = res.data.list;
+            const tbody = document.querySelector('#userTable tbody');
+            if (tbody) {
+                tbody.innerHTML = '';
+                users.forEach(u => {
+                    let statusBg = '#d1fae5';
+                    if (u.status === 'banned') statusBg = '#fee2e2';
+                    else if (u.status === 'muted') statusBg = '#fef9c3';
+                    else if (u.status === 'warned') statusBg = '#ffedd5';
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${u.id}</td>
+                        <td>${u.username}</td>
+                        <td>${u.reg_time || u.created_at || ''}</td>
+                        <td><span class="badge" style="background:${statusBg}">${u.status}</span></td>
+                        <td>
+                            ${u.status !== 'warned' ? `<button class="btn btn-warning warn-user" data-id="${u.id}">警告</button>` : ''}
+                            ${u.status !== 'muted' ? `<button class="btn btn-info mute-user" data-id="${u.id}">禁言</button>` : ''}
+                            ${u.status === 'normal' ? `<button class="btn btn-danger ban-user" data-id="${u.id}">封禁</button>` : ''}
+                            ${u.status === 'banned' ? `<button class="btn btn-success unban-user" data-id="${u.id}">解封</button>` : ''}
+                            ${u.status === 'muted' ? `<button class="btn btn-success unmute-user" data-id="${u.id}">解除禁言</button>` : ''}
+                            ${u.status === 'warned' ? `<button class="btn btn-success clear-warn" data-id="${u.id}">解除警告</button>` : ''}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                // 绑定事件（简略实现，实际需要调用 API）
+                document.querySelectorAll('.warn-user').forEach(btn => btn.onclick = () => updateUserStatus(btn.dataset.id, 'warn'));
+                document.querySelectorAll('.mute-user').forEach(btn => btn.onclick = () => updateUserStatus(btn.dataset.id, 'mute'));
+                document.querySelectorAll('.ban-user').forEach(btn => btn.onclick = () => updateUserStatus(btn.dataset.id, 'ban'));
+                document.querySelectorAll('.unban-user').forEach(btn => btn.onclick = () => updateUserStatus(btn.dataset.id, 'unban'));
+                document.querySelectorAll('.unmute-user').forEach(btn => btn.onclick = () => updateUserStatus(btn.dataset.id, 'unmute'));
+                document.querySelectorAll('.clear-warn').forEach(btn => btn.onclick = () => updateUserStatus(btn.dataset.id, 'clearWarn'));
+            }
+        } catch (error) {
+            console.error('加载用户列表失败', error);
+        }
+    }
+
+    async function updateUserStatus(userId, action) {
+        try {
+            await apiRequest(`/admin/users/${userId}/status`, {
+                method: 'PUT',
+                body: JSON.stringify({ action })
+            });
+            alert('操作成功');
+            await loadAdminUsers();
+        } catch (error) {
+            alert('操作失败: ' + error.message);
+        }
+    }
+
+    async function loadAdminPunish() {
+        // 复用用户列表，只显示非 normal 状态
+        try {
+            const res = await apiRequest('/admin/users?page=1&size=100');
+            const punished = res.data.list.filter(u => u.status !== 'normal');
+            const tbody = document.querySelector('#punishTable tbody');
+            if (tbody) {
+                tbody.innerHTML = '';
+                punished.forEach(u => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${u.id}</td>
+                        <td>${u.username}</td>
+                        <td>${u.status}</td>
+                        <td><button class="btn btn-success relieve-punish" data-id="${u.id}">解除惩罚</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                document.querySelectorAll('.relieve-punish').forEach(btn => btn.onclick = () => updateUserStatus(btn.dataset.id, 'unban'));
+            }
+        } catch (error) {
+            console.error('加载惩罚列表失败', error);
+        }
+    }
+
+    async function loadAdminPostAudit() {
+    try {
+        const res = await apiRequest('/admin/posts?page=1&size=50');
+        const posts = res.data.list;
+        const tbody = document.querySelector('#postAuditTable tbody');
+        if (tbody) {
+            tbody.innerHTML = '';
+            posts.forEach(post => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${post.id}</td>
+                    <td>${post.title || post.content.substring(0, 30)}</td>
+                    <td>${post.author ? post.author.username : '未知'}</td>
+                    <td>待审核</td>
+                    <td>
+                        <button class="btn btn-success approve-post" data-id="${post.id}">通过</button>
+                        <button class="btn btn-danger delete-post" data-id="${post.id}">删除</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // 绑定通过按钮事件
+            document.querySelectorAll('.approve-post').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const postId = btn.dataset.id;
+                    auditPost(postId, 'approve');
+                });
+            });
+
+            // 绑定删除按钮事件
+            document.querySelectorAll('.delete-post').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const postId = btn.dataset.id;
+                    auditPost(postId, 'delete');
+                });
+            });
+        }
+        } catch (error) {
+            console.error('加载待审核帖子失败', error);
+            // 可选：显示错误提示
+            const tbody = document.querySelector('#postAuditTable tbody');
+            if (tbody) tbody.innerHTML = '<tr><td colspan="5">加载失败，请检查后端服务</td></tr>';
+        }
+    }
+    async function auditPost(postId, action) {
+    try {
+        const result = await apiRequest(`/admin/posts/${postId}/audit`, {
+            method: 'PUT',
+            body: JSON.stringify({ action })
+        });
+        if (result.code === 200) {
+            alert(result.message);
+            // 重新加载待审核帖子列表
+            await loadAdminPostAudit();
+        } else {
+            alert('操作失败: ' + result.message);
+        }
+        } catch (err) {
+            console.error('审核帖子请求失败', err);
+            alert('网络错误或服务器异常');
+        }
+    }
+
+    async function loadAdminGameAudit() {
+        try {
+            const res = await apiRequest('/games?status=pending');
+            const games = res.data.list;
+            const tbody = document.querySelector('#gameAuditTable tbody');
+            if (tbody) {
+                tbody.innerHTML = '';
+                games.forEach(g => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${g.title}</td>
+                        <td>${g.uploader ? g.uploader.username : ''}</td>
+                        <td>待审核</td>
+                        <td><button class="btn btn-success approve-game" data-id="${g.id}">上线</button> <button class="btn btn-danger reject-game" data-id="${g.id}">拒绝</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        } catch (error) {
+            console.error('加载游戏审核失败', error);
+        }
+    }
+
+    async function loadAdminDevAudit() {
+        try {
+            const res = await apiRequest('/admin/developer-applications');
+            const apps = res.data.list;
+            const tbody = document.querySelector('#devAuditTable tbody');
+            if (tbody) {
+                tbody.innerHTML = '';
+                apps.forEach(app => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${app.applicant ? app.applicant.username : ''}</td>
+                        <td>${app.apply_time}</td>
+                        <td>${app.status}</td>
+                        <td><button class="btn btn-success approve-dev" data-id="${app.id}">批准</button> <button class="btn btn-danger reject-dev" data-id="${app.id}">驳回</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        } catch (error) {
+            console.error('加载开发者申请失败', error);
+        }
+    }
+
+    // ---------- 社区帖子 ----------
+    let currentPosts = [];
+    let displayedCount = 3;
+
+    async function renderPosts() {
+        try {
+            const res = await apiRequest('/posts?page=1&size=20');
+            currentPosts = res.data.list;
+            const postList = document.getElementById('postList');
+            if (!postList) return;
+            const postsToShow = currentPosts.slice(0, displayedCount);
+            postList.innerHTML = '';
+            postsToShow.forEach(post => {
+                const postEl = document.createElement('div');
+                postEl.className = 'post-item';
+                postEl.dataset.id = post.id;
+                postEl.innerHTML = `
+                    <div class="post-avatar"><i class="fas fa-user"></i></div>
+                    <div class="post-content">
+                        <div class="post-header">
+                            <span class="post-author">${post.author ? post.author.username : '匿名'}</span>
+                            <span class="post-game-tag"><i class="fas fa-tag"></i> ${post.game ? post.game.title : '综合'}</span>
+                            <span class="post-time">${new Date(post.created_at).toLocaleString()}</span>
+                        </div>
+                        <div class="post-body">${post.content}</div>
+                        <div class="post-footer">
+                            <span class="like-btn" data-id="${post.id}"><i class="fas fa-heart"></i> ${post.likes_count || 0}</span>
+                            <span><i class="far fa-comment"></i> ${post.comments_count || 0}</span>
+                        </div>
+                    </div>
+                `;
+                postList.appendChild(postEl);
+            });
+            // 绑定点赞事件
+            document.querySelectorAll('.like-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const postId = btn.dataset.id;
+                    try {
+                        await apiRequest(`/posts/${postId}/like`, { method: 'POST' });
+                        await renderPosts(); // 刷新列表
+                    } catch (err) {
+                        alert('点赞失败: ' + err.message);
+                    }
+                });
+            });
+            // 帖子点击打开详情模态框
+            document.querySelectorAll('.post-item').forEach(item => {
+                item.addEventListener('click', () => openPostModal(item.dataset.id));
+            });
+        } catch (error) {
+            console.error('加载帖子失败', error);
+        }
+    }
+
+    async function openPostModal(postId) {
+        try {
+            const res = await apiRequest(`/posts/${postId}`);
+            const post = res.data;
+            const modalBody = document.getElementById('modalBody');
+            let commentsHtml = '';
+            if (post.comments && post.comments.length) {
+                post.comments.forEach(c => {
+                    commentsHtml += `
+                        <div class="comment-item">
+                            <div class="comment-avatar"><i class="fas fa-user"></i></div>
+                            <div class="comment-content">
+                                <div class="comment-header">
+                                    <span class="comment-author">${c.author ? c.author.username : '匿名'}</span>
+                                    <span class="comment-time">${new Date(c.created_at).toLocaleString()}</span>
+                                </div>
+                                <div class="comment-text">${c.content}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            modalBody.innerHTML = `
+                <div class="modal-post">
+                    <div style="display: flex; gap: 16px; margin-bottom: 20px;">
+                        <div class="post-avatar"><i class="fas fa-user"></i></div>
+                        <div style="flex:1">
+                            <div style="display: flex; gap: 12px; margin-bottom: 8px;">
+                                <span style="font-weight:600">${post.author ? post.author.username : '匿名'}</span>
+                                <span class="post-game-tag"><i class="fas fa-tag"></i> ${post.game ? post.game.title : '综合'}</span>
+                                <span style="color:#94a3b8; font-size:0.8rem; margin-left:auto;">${new Date(post.created_at).toLocaleString()}</span>
+                            </div>
+                            <div style="margin-bottom: 12px;">${post.content}</div>
+                            <div style="display: flex; gap: 20px; color:#94a3b8;">
+                                <span class="like-btn" data-id="${post.id}" style="cursor:pointer"><i class="fas fa-heart"></i> ${post.likes_count || 0}</span>
+                                <span><i class="far fa-comment"></i> ${post.comments_count || 0} 评论</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-comments">
+                    <h4 style="margin-bottom:16px;">评论 (${post.comments_count || 0})</h4>
+                    ${commentsHtml || '<p style="color:#94a3b8;">暂无评论，来说两句吧~</p>'}
+                </div>
+                <div class="modal-input-area">
+                    <input type="text" id="modalCommentInput" placeholder="写下你的评论...">
+                    <button class="btn-primary" id="submitCommentBtn">发表</button>
+                </div>
+            `;
+            document.getElementById('postModal').classList.add('active');
+            document.querySelector('#submitCommentBtn')?.addEventListener('click', async () => {
+                const input = document.getElementById('modalCommentInput');
+                const text = input.value.trim();
+                if (!text) return;
+                try {
+                    await apiRequest(`/posts/${postId}/comments`, {
+                        method: 'POST',
+                        body: JSON.stringify({ content: text })
+                    });
+                    input.value = '';
+                    openPostModal(postId);
+                    renderPosts();
+                } catch (err) {
+                    alert('评论失败: ' + err.message);
+                }
+            });
+            document.querySelector('.like-btn')?.addEventListener('click', async (e) => {
+                await apiRequest(`/posts/${postId}/like`, { method: 'POST' });
+                openPostModal(postId);
+                renderPosts();
+            });
+        } catch (error) {
+            console.error('打开帖子详情失败', error);
+        }
+    }
+
+    // 发布新帖子
+    document.getElementById('submitPostBtn')?.addEventListener('click', async () => {
+        const gameId = null; // 前端没有选择游戏 ID，只有游戏名称，需要后端支持名称映射，这里简化
+        const content = document.getElementById('postContent').value.trim();
+        if (!content) return;
+        try {
+            await apiRequest('/posts', {
+                method: 'POST',
+                body: JSON.stringify({ content, game_id: null, title: null })
+            });
+            document.getElementById('postContent').value = '';
+            await renderPosts();
+        } catch (err) {
+            alert('发布失败: ' + err.message);
+        }
+    });
+
+    // ---------- 登录注册 ----------
+    document.querySelector('.admin-login-btn')?.addEventListener('click', async () => {
+        const account = document.querySelector('.admin-username').value.trim();
+        const password = document.querySelector('.admin-password').value.trim();
+        const selectedRole = document.getElementById('adminRoleSelect').value;
+
+        try {
+            // ✅ 使用原生 fetch，不携带任何 Authorization 头
+            const response = await fetch('/api/v1/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ account, password })
+            });
+
+            const result = await response.json();
+            if (result.code === 200) {
+                localStorage.setItem('token', result.data.token);
+                localStorage.setItem('user', JSON.stringify(result.data.user));
+                // 根据业务更新 UI 或跳转
+                alert('登录成功');
+                // 例如：location.href = '/admin/dashboard';
+            } else {
+                alert(result.message || '登录失败');
+            }
+        } catch (err) {
+            alert('网络错误：' + err.message);
+        }
+    });
+    // 玩家登录
+    document.querySelector('.player-login-btn')?.addEventListener('click', async () => {
+        const account = document.querySelector('.player-account').value.trim();
+        const password = document.querySelector('.player-password').value.trim();
+
+        try {
+            // 使用原生 fetch，不要使用 apiRequest（避免携带旧 token）
+            const response = await fetch('/api/v1/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ account, password })
+            });
+            const result = await response.json();
+            if (result.code === 200) {
+                localStorage.setItem('token', result.data.token);
+                localStorage.setItem('user', JSON.stringify(result.data.user));
+                currentRole = result.data.user.role;
+                currentPlayer = result.data.user;
+                alert('登录成功');
+                updateUI();   // 刷新界面，显示玩家面板
+            } else {
+                alert(result.message || '登录失败');
+            }
+        } catch (err) {
+            alert('网络错误：' + err.message);
+        }
+    });
+
+    document.getElementById('registerBtn')?.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const role = document.querySelector('input[name="regRole"]:checked')?.value;
+        const username = document.getElementById('regUsername').value.trim();
+        const phone = document.getElementById('regPhone').value.trim();
+        const password = document.getElementById('regPassword').value.trim();
+        const confirm = document.getElementById('regConfirmPassword').value.trim();
+        if (!username || !phone || !password) {
+            alert('请填写所有字段');
+            return;
+        }
+        if (password !== confirm) {
+            alert('两次输入的密码不一致');
+            return;
+        }
+        try {
+            const res = await apiRequest('/auth/register', {
+                method: 'POST',
+                body: JSON.stringify({ username, phone, password, role })
+            });
+            if (res.code === 201) {
+                alert(res.message);
+                if (role === 'player') {
+                    showLogin();
+                } else if (role === 'developer') {
+                    pendingDeveloper = username;
+                    updateUI();
+                }
+            } else {
+                alert(res.message);
+            }
+        } catch (err) {
+            alert('注册失败: ' + err.message);
+        }
+    });
+
+    // 开发者登录
+    document.querySelector('.dev-login-btn')?.addEventListener('click', async () => {
+        const account = document.querySelector('.dev-username').value.trim();
+        const password = document.querySelector('.dev-password').value.trim();
+        try {
+            const res = await apiRequest('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ account, password })
+            });
+            if (res.code === 200 && res.data.user.role === 'developer') {
+                localStorage.setItem('token', res.data.token);
+                localStorage.setItem('user', JSON.stringify(res.data.user));
+                currentRole = 'developer';
+                currentPlayer = res.data.user;
+                updateUI();
+            } else {
+                alert('开发者账号未审核或密码错误');
+            }
+        } catch (err) {
+            alert('登录失败: ' + err.message);
+        }
+    });
+
+    // 管理员登录
+    document.querySelector('.admin-login-btn')?.addEventListener('click', async () => {
+        const account = document.querySelector('.admin-username').value.trim();
+        const password = document.querySelector('.admin-password').value.trim();
+        const selectedRole = document.getElementById('adminRoleSelect').value; // 前端选择的管理员类型，实际后端应该验证角色
+        try {
+            const res = await apiRequest('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ account, password })
+            });
+            if (res.code === 200 && (res.data.user.role === 'admin' || res.data.user.role === 'user_admin' || res.data.user.role === 'content_admin')) {
+                localStorage.setItem('token', res.data.token);
+                localStorage.setItem('user', JSON.stringify(res.data.user));
+                currentRole = 'admin';
+                adminRole = res.data.user.role; // 使用后端返回的真实角色
+                currentPlayer = res.data.user;
+                updateUI();
+            } else {
+                alert('管理员账号或密码错误');
+            }
+        } catch (err) {
+            alert('登录失败: ' + err.message);
+        }
+    });
+
+    // 修改个人信息
+    saveSettingsBtn?.addEventListener('click', async () => {
+        if (!currentPlayer) return;
+        const newName = newUsername.value.trim();
+        const newPwd = newPassword.value.trim();
+        const confirmPwd = confirmNewPassword.value.trim();
+        if (!newName) {
+            alert('用户名不能为空');
+            return;
+        }
+        if (newPwd !== confirmPwd) {
+            alert('两次输入的新密码不一致');
+            return;
+        }
+        try {
+            await apiRequest('/auth/profile', {
+                method: 'PUT',
+                body: JSON.stringify({ newUsername: newName, newPassword: newPwd || undefined })
+            });
+            alert('个人信息已更新');
+            settingsPanel.classList.add('hidden');
+            // 刷新用户信息
+            const meRes = await apiRequest('/auth/me');
+            currentPlayer = meRes.data;
+            localStorage.setItem('user', JSON.stringify(currentPlayer));
+            updateUI();
+        } catch (err) {
+            alert('更新失败: ' + err.message);
+        }
+    });
+
+    cancelSettingsBtn?.addEventListener('click', () => settingsPanel.classList.add('hidden'));
+    settingsBtn?.addEventListener('click', () => {
+        if (currentPlayer) {
+            displayUserId.textContent = `用户ID: ${currentPlayer.id}`;
+            newUsername.value = currentPlayer.username;
+            newPassword.value = '';
+            confirmNewPassword.value = '';
+            settingsPanel.classList.remove('hidden');
+        }
+    });
+
+    // 问卷保存
+    document.getElementById('submitQuestionnaireBtn')?.addEventListener('click', async () => {
+        const selectedTags = Array.from(document.querySelectorAll('.q-cb:checked')).map(cb => cb.value);
+        // 需要将标签名称转换为 tag_id，这里简化直接传名称
+        alert('偏好已保存（前端模拟）');
+        if (!currentRole) currentRole = 'player';
+        updateUI();
+    });
+
+    // 开发者上传游戏
+    document.getElementById('submitGameBtn')?.addEventListener('click', async () => {
+        const title = document.getElementById('gameTitle').value.trim();
+        const category = document.getElementById('gameCategory').value;
+        const description = document.getElementById('gameDesc').value.trim();
+        const selectedTags = Array.from(document.querySelectorAll('.tag-cb:checked')).map(cb => cb.value);
+        if (!title) { alert('请输入游戏名称'); return; }
+        if (description.length < 50) { alert('简介至少需要50字'); return; }
+        if (selectedTags.length === 0) { alert('请至少选择一个标签'); return; }
+        try {
+            await apiRequest('/games', {
+                method: 'POST',
+                body: JSON.stringify({ title, category, description, tags: selectedTags })
+            });
+            alert('游戏已提交审核');
+        } catch (err) {
+            alert('提交失败: ' + err.message);
+        }
+    });
+
+    // 管理员侧边栏权限控制
+    function applyAdminPermissions(role) {
+        const items = document.querySelectorAll('.admin-menu-item');
+        items.forEach(item => {
+            const perm = item.dataset.permission || '';
+            const roles = perm.split(',');
+            if (roles.includes(role) || role === 'super') {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+                const target = item.dataset.target;
+                const submenu = document.getElementById('submenu' + target.charAt(0).toUpperCase() + target.slice(1));
+                if (submenu) submenu.style.display = 'none';
+            }
+        });
+    }
+
+    function setDefaultActivePanel() {
+        const firstVisible = Array.from(document.querySelectorAll('.admin-menu-item')).find(item => item.style.display === 'block');
+        if (!firstVisible) return;
+        const target = firstVisible.dataset.target;
+        const submenu = document.getElementById('submenu' + target.charAt(0).toUpperCase() + target.slice(1));
+        if (submenu) {
+            document.querySelectorAll('.admin-submenu').forEach(s => s.style.display = 'none');
+            submenu.style.display = 'block';
+            const firstSub = submenu.querySelector('.admin-submenu-item');
+            if (firstSub) {
+                const panelId = firstSub.dataset.panel;
+                document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+                document.getElementById(panelId).classList.add('active');
+            }
+        }
+    }
+
+    // 页面加载恢复登录状态
+    async function restoreSession() {
+        const token = localStorage.getItem('token');
+        const savedUser = localStorage.getItem('user');
+        if (!token || !savedUser) return false;
+        try {
+            const res = await apiRequest('/auth/me');
+            if (res.code === 200) {
+                currentRole = res.data.role;
+                currentPlayer = res.data;
+                adminRole = res.data.role === 'admin' ? 'super' : (res.data.role === 'user_admin' ? 'user' : (res.data.role === 'content_admin' ? 'content' : null));
+                updateUI();
+                return true;
+            } else {
+                throw new Error('Invalid token');
+            }
+        } catch (error) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            return false;
+        }
+    }
+
+    // 初始化图表（保留原有图表初始化代码）
+    const ctx1 = document.getElementById('trendChartDev')?.getContext('2d');
+    if (ctx1) { new Chart(ctx1, { type:'line', data:{ labels:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'], datasets:[ { label:'开放世界', data:[22,28,35,42,48,52,58,62,70,78,85,96], borderColor:'#6366f1', tension:0.2 }, { label:'生存', data:[30,32,38,44,55,60,58,63,72,80,88,90], borderColor:'#f59e0b', tension:0.2 }, { label:'肉鸽', data:[18,20,26,30,40,50,55,60,68,72,79,85], borderColor:'#10b981', tension:0.2 } ] }, options:{ responsive:true, maintainAspectRatio:true, plugins:{ legend:{ position:'top', labels:{ boxWidth:12 } } } } }); }
+    const ctx2 = document.getElementById('compChartDev')?.getContext('2d');
+    if (ctx2) { new Chart(ctx2, { type:'bar', data:{ labels:['开放世界','生存','肉鸽','科幻射击','修仙RPG','卡牌'], datasets:[{ label:'竞品数量 (Steam)', data:[124,98,143,211,37,156], backgroundColor:['#818cf8','#a78bfa','#c084fc','#e879f9','#f472b6','#fb7185'], borderRadius:6 }] }, options:{ responsive:true, plugins:{ legend:{ display:false } } } }); }
+
+    // 标签渲染（保留原有，但实际应从后端获取）
+    // ---------- 标签数据 ----------
+    const tagDimensions = [
+        { title:'一级品类', tags:['角色扮演RPG','动作游戏ACT','策略游戏SLG','冒险解谜AVG','模拟经营SIM','竞技对战','卡牌游戏','休闲轻量','沙盒/开放世界','生存建造','射击游戏','音乐/节奏','恐怖/惊悚'] },
+        { title:'二级：核心玩法', tags:['回合制','即时制','肉鸽/Roguelike','自走棋','放置/挂机','塔防','卡牌构筑','动作格斗','开放世界探索','生存','建造','解谜','跑酷','MOBA','FPS','TPS','战棋','养成','收集'] },
+        { title:'三级：视角', tags:['2D横版','2D俯视角','3D','第一人称','第三人称','等距视角(斜45°)','自由视角'] },
+        { title:'三级：难度 & 节奏', tags:['硬核','中度','休闲','碎片化(5-15分钟)','长局/长线养成'] },
+        { title:'三级：社交', tags:['纯单人','双人合作','多人联机','PVP','组队/公会','弱社交'] },
+        { title:'三级：美术风格', tags:['二次元','国风/水墨','写实','像素','卡通/Q版','低模LowPoly','暗黑/废土','科幻赛博'] },
+        { title:'三级：题材', tags:['奇幻','科幻','末日废土','仙侠/武侠','中世纪','现代都市','历史','恐怖','校园','机甲','克苏鲁'] },
+        { title:'三级：付费模式', tags:['免费+内购','买断制','无内购','订阅','试玩'] },
+        { title:'三级：特色标签', tags:['剧情向','高画质','可离线','适合新手','适合摸鱼','轻度护肝','多人欢乐','手残友好'] }
+    ];
+
+    function renderTagSelector(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        let html = '';
+        tagDimensions.forEach(dim => {
+            html += `<div class="dimension-title">${dim.title}</div><div class="tag-grid">`;
+            dim.tags.forEach(tag => html += `<div class="tag-item"><input type="checkbox" class="tag-cb" value="${tag}"> <label>${tag}</label></div>`);
+            html += '</div>';
+        });
+        container.innerHTML = html;
+    }
+    renderTagSelector('gameTagSelector');
+    tagDimensions.forEach((dim, index) => {
+        const gridId = `q${index+1}Tags`;
+        const grid = document.getElementById(gridId);
+        if (grid) {
+            let html = '';
+            dim.tags.forEach(tag => html += `<div class="tag-item"><input type="checkbox" class="q-cb" value="${tag}"> <label>${tag}</label></div>`);
+            grid.innerHTML = html;
+        }
+    });
+
+    // 字数统计
+    const gameDesc = document.getElementById('gameDesc');
+    if (gameDesc) {
+        const wordCountSpan = document.getElementById('wordCount');
+        function updateWordCount() { const count = gameDesc.value.length; wordCountSpan.textContent = count; wordCountSpan.style.color = count < 50 ? '#ef4444' : '#10b981'; }
+        gameDesc.addEventListener('input', updateWordCount);
+        updateWordCount();
+    }
+
+    // 游戏概念分析（保留原有模拟，不影响）
+    // ... 原有 analyzeConceptBtn 代码可以保留，但为了简洁，省略，实际可用
+
+    // 启动
+    restoreSession().then(() => {
+        if (!currentRole) {
+            loadGuestGames();
+        }
+        // 加载社区帖子（游客也可查看）
+        renderPosts();
+        // 修改偏好按钮：显示问卷面板
+        if (editQuestionnaireBtn && questionnairePanel) {
+            editQuestionnaireBtn.addEventListener('click', () => {
+                // 可选：关闭当前活跃面板（例如玩家面板）
+                if (panelPlayer) panelPlayer.classList.remove('active-panel');
+                // 显示问卷面板
+                questionnairePanel.classList.remove('hidden');
+            });
+        }
+        // 其他全局事件绑定
+        document.getElementById('loadMoreBtn')?.addEventListener('click', () => {
+            displayedCount += 5;
+            renderPosts();
+        });
+        document.getElementById('closeModalBtn')?.addEventListener('click', () => document.getElementById('postModal').classList.remove('active'));
+        window.addEventListener('click', (e) => { if (e.target === document.getElementById('postModal')) document.getElementById('postModal').classList.remove('active'); });
+        document.querySelectorAll('.identity-option .option-header').forEach(header => {
+            header.addEventListener('click', function(e) { this.closest('.identity-option').classList.toggle('expanded'); });
+        });
+        document.getElementById('optionPlayer')?.classList.add('expanded');
+        document.getElementById('switchToRegister')?.addEventListener('click', showRegister);
+        document.getElementById('switchToLogin')?.addEventListener('click', showLogin);
+        document.getElementById('backToGuestFromLogin')?.addEventListener('click', () => { loginContainer.classList.add('hidden'); guestSection.classList.remove('hidden'); });
+        document.getElementById('backToGuestFromRegister')?.addEventListener('click', () => { registerContainer.classList.add('hidden'); guestSection.classList.remove('hidden'); });
+        document.getElementById('backToGuestFromWaiting')?.addEventListener('click', () => { waitingApprovalPanel.classList.add('hidden'); guestSection.classList.remove('hidden'); pendingDeveloper = null; });
+        document.getElementById('navHome')?.addEventListener('click', () => { if (currentRole) { if (currentRole === 'player') panelPlayer.classList.add('active-panel'); else if (currentRole === 'developer') panelDeveloper.classList.add('active-panel'); else if (currentRole === 'admin') panelAdmin.classList.add('active-panel'); communityPanel.classList.remove('active-panel'); aboutPanel.classList.remove('active-panel'); guestSection.classList.add('hidden'); } else { guestSection.classList.remove('hidden'); } });
+        document.getElementById('navCommunity')?.addEventListener('click', () => { if (!currentRole) showLogin(); else { communityPanel.classList.add('active-panel'); panelPlayer.classList.remove('active-panel'); panelDeveloper.classList.remove('active-panel'); panelAdmin.classList.remove('active-panel'); aboutPanel.classList.remove('active-panel'); guestSection.classList.add('hidden'); renderPosts(); } });
+        document.getElementById('navAbout')?.addEventListener('click', () => { if (!currentRole) showLogin(); else { aboutPanel.classList.add('active-panel'); panelPlayer.classList.remove('active-panel'); panelDeveloper.classList.remove('active-panel'); panelAdmin.classList.remove('active-panel'); communityPanel.classList.remove('active-panel'); guestSection.classList.add('hidden'); } });
+        document.querySelectorAll('#gameCardGrid .game-card').forEach(card => card.addEventListener('click', () => { if (!currentRole) showLogin(); }));
+        document.querySelectorAll('#playerGameGrid .game-card').forEach(card => card.addEventListener('click', () => { if (currentRole === 'player') { panelPlayer.classList.remove('active-panel'); document.getElementById('gameDetailPanel').classList.add('active-panel'); } }));
+        document.getElementById('backFromDetailBtn')?.addEventListener('click', () => { document.getElementById('gameDetailPanel').classList.remove('active-panel'); panelPlayer.classList.add('active-panel'); });
+        document.getElementById('favoriteGameBtn')?.addEventListener('click', () => alert('已添加到收藏（模拟）'));
+        document.getElementById('downloadGameBtn')?.addEventListener('click', () => alert('开始下载（模拟）'));
+        document.getElementById('userSearch')?.addEventListener('input', (e) => { /* 需要实现前端搜索，简略 */ });
+        document.getElementById('pageSizeSelect')?.addEventListener('change', (e) => { /* 简略 */ });
+        document.getElementById('generateUsersBtn')?.addEventListener('click', () => alert('生成用户由后端实现，暂不支持'));
+        // ========== 管理员侧边栏菜单事件绑定 ==========
+        // 1. 一级菜单点击：展开对应的子菜单，隐藏其他子菜单
+        document.querySelectorAll('.admin-menu-item').forEach(menu => {
+            menu.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const targetId = menu.dataset.target; // 例如 'userInfo', 'content', 'operation'
+                if (!targetId) return;
+                // 隐藏所有子菜单
+                document.querySelectorAll('.admin-submenu').forEach(sub => sub.style.display = 'none');
+                // 显示当前点击菜单对应的子菜单（id 为 submenu + 首字母大写的 target）
+                const submenuId = 'submenu' + targetId.charAt(0).toUpperCase() + targetId.slice(1);
+                const targetSubmenu = document.getElementById(submenuId);
+                if (targetSubmenu) targetSubmenu.style.display = 'block';
+            });
+        });
+
+        // 2. 二级菜单（子菜单项）点击：显示对应的面板
+        document.querySelectorAll('.admin-submenu-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const panelId = item.dataset.panel; // 例如 'userPanel', 'punishPanel', 'postAuditPanel' 等
+                if (!panelId) return;
+                // 隐藏所有管理员面板
+                document.querySelectorAll('.admin-panel').forEach(panel => panel.classList.remove('active'));
+                // 显示选中的面板
+                const activePanel = document.getElementById(panelId);
+                if (activePanel) activePanel.classList.add('active');
+            });
+        });
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# ===== 依赖 =====
+node_modules/
+.venv/
+venv/
+
+# ===== Python 缓存 =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# ===== 环境变量 / 密钥（绝对不要提交）=====
+.env
+.env.local
+*.pem
+*.key
+
+# ===== 日志与临时文件 =====
+*.log
+*.log.err
+*.tmp
+
+# ===== IDE =====
+.idea/
+.vscode/
+
+# ===== 用户上传的文件（保留目录本身）=====
+uploads/*
+!uploads/.gitkeep
+
+# ===== 系统文件 =====
+Thumbs.db
+.DS_Store
+desktop.ini
